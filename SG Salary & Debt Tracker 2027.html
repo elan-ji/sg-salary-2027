@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SG Salary &amp; Debt Tracker 2027</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#132744',
+              light: '#2C5282',
+              soft: '#EBF2FA'
+            },
+            gold: {
+              DEFAULT: '#9C6B00',
+              soft: '#FFF6E0',
+              border: '#F0D796'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js for Monthly Bar Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Minimal Inline Manifest via Data URI for PWA feel -->
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;SG Salary &amp; Debt Tracker 2027&quot;,&quot;short_name&quot;:&quot;SG Salary 27&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#F4F6F9&quot;,&quot;theme_color&quot;:&quot;#1B365D&quot;}" />
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+      overscroll-behavior-y: none;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .safe-bottom { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+    .nav-safe { padding-bottom: env(safe-area-inset-bottom); }
+    .card-shadow { box-shadow: 0 2px 10px rgba(27, 54, 93, 0.06); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Remove number input arrows for cleaner mobile look */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Android App Bar -->
+  <header class="sticky top-0 z-30 bg-navy text-white shadow-md">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/20">
+          <!-- Dollar / Wallet Icon -->
+          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight tracking-tight">SG Salary &amp; Debt Tracker</h1>
+          <p id="headerSubtitle" class="text-[11px] text-blue-200 font-medium">2027 Edition • Offline Ready</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="saveIndicator" class="hidden text-[10px] bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 px-2 py-0.5 rounded-full font-semibold">Saved</span>
+        <button onclick="openSettingsModal()" title="Master Settings" class="p-2 rounded-full hover:bg-white/10 active:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 pt-4 safe-bottom">
+
+    <!-- ==================== TAB 1: SUMMARY ==================== -->
+    <section id="tab-summary" class="space-y-4 fade-in">
+      <!-- Live Pay Rate Comparison Card -->
+      <div class="bg-gradient-to-br from-navy to-navy-light text-white rounded-2xl p-4 card-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Auto-Calculated Pay Rates</p>
+            <h2 class="text-base font-bold">Dec 2026 vs Jan 2027+</h2>
+          </div>
+          <button onclick="openSettingsModal()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-semibold border border-white/20 transition">
+            Edit Rates
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-center">
+          <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
+            <div class="text-[11px] text-blue-200 font-medium">Dec 2026 Basic</div>
+            <div id="sumRateOldBasic" class="text-lg font-extrabold">$3,900.00</div>
+            <div class="mt-2 pt-2 border-t border-white/15 text-[11px] space-y-0.5 text-blue-100">
+              <div class="flex justify-between"><span>Hourly:</span><strong id="sumOldHr">$21.17</strong></div>
+              <div class="flex justify-between"><span>1.5x OT:</span><strong id="sumOld15">$31.76</strong></div>
+              <div class="flex justify-between"><span>2.0x OT:</span><strong id="sumOld20">$42.34</strong></div>
+            </div>
+          </div>
+          <div class="bg-amber-400/20 rounded-xl p-2.5 border border-amber-300/40">
+            <div class="text-[11px] text-amber-200 font-semibold">Jan 2027+ Basic</div>
+            <div id="sumRateNewBasic" class="text-lg font-extrabold text-amber-300">$4,056.00</div>
+            <div class="mt-2 pt-2 border-t border-amber-300/25 text-[11px] space-y-0.5 text-amber-50">
+              <div class="flex justify-between"><span>Hourly:</span><strong id="sumNewHr">$22.02</strong></div>
+              <div class="flex justify-between"><span>1.5x OT:</span><strong id="sumNew15">$33.03</strong></div>
+              <div class="flex justify-between"><span>2.0x OT:</span><strong id="sumNew20">$44.04</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-[11px] text-blue-200 px-1">
+          <span>Night: <strong class="text-white" id="sumNightRate">$25.00</strong></span>
+          <span>Car: <strong class="text-white" id="sumCarRate">$32.50</strong></span>
+          <span>Moto: <strong class="text-white" id="sumMotoRate">$16.50</strong></span>
+          <span>FX: <strong class="text-white" id="sumFxRate">3.30</strong></span>
+        </div>
+      </div>
+
+      <!-- Month Selector for KPI Preview -->
+      <div class="bg-white rounded-2xl p-3.5 card-shadow border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <label for="summaryMonthSelect" class="text-xs font-bold text-slate-600 uppercase tracking-wide">KPI Period</label>
+          <select id="summaryMonthSelect" onchange="renderSummary()" class="text-sm font-bold text-navy bg-navy-soft border border-blue-200 rounded-xl px-3 py-1.5 outline-none">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+            <div class="text-[11px] font-medium text-slate-500">Gross Salary (SGD)</div>
+            <div id="kpiGross" class="text-lg font-extrabold text-navy mt-0.5">$0.00</div>
+          </div>
+          <div class="bg-blue-50/70 rounded-xl p-3 border border-blue-100">
+            <div class="text-[11px] font-medium text-blue-700">Total OT Pay (SGD)</div>
+            <div id="kpiOT" class="text-lg font-extrabold text-navy-light mt-0.5">$0.00</div>
+          </div>
+          <div class="bg-amber-50/70 rounded-xl p-3 border border-amber-100">
+            <div class="text-[11px] font-medium text-amber-800">Allowances (N+C+M)</div>
+            <div id="kpiAllow" class="text-lg font-extrabold text-gold mt-0.5">$0.00</div>
+          </div>
+          <div class="bg-rose-50/70 rounded-xl p-3 border border-rose-100">
+            <div class="text-[11px] font-medium text-rose-700">Expenses (RM / Est. $)</div>
+            <div id="kpiExpSGD" class="text-lg font-extrabold text-rose-700 mt-0.5">$0.00</div>
+            <div id="kpiExpRM" class="text-[10px] text-rose-500 font-semibold">RM 0.00</div>
+          </div>
+        </div>
+
+        <div id="kpiNetCard" class="mt-2.5 rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-emerald-800 uppercase tracking-wide">Net Est. Balance (SGD)</div>
+            <div class="text-[10px] text-emerald-600">Gross Salary minus Est. Expenses</div>
+          </div>
+          <div id="kpiNet" class="text-xl font-extrabold text-emerald-700">$0.00</div>
+        </div>
+      </div>
+
+      <!-- 2027 Annual Totals Card -->
+      <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-navy">2027 Annual Totals (Jan–Dec)</h3>
+          <span class="text-[10px] font-bold bg-navy-soft text-navy px-2 py-0.5 rounded-full">12 Months</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center mt-2">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[10px] text-slate-500 font-medium">Annual Gross</div>
+            <div id="annGross" class="text-sm font-extrabold text-navy">$0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[10px] text-slate-500 font-medium">Annual Exp (SGD)</div>
+            <div id="annExp" class="text-sm font-extrabold text-rose-600">$0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-100">
+            <div class="text-[10px] text-emerald-700 font-medium">Annual Net</div>
+            <div id="annNet" class="text-sm font-extrabold text-emerald-700">$0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Comparison Bar Chart -->
+      <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-navy">Gross Salary vs Expenses (SGD)</h3>
+          <span class="text-[10px] text-slate-400 font-medium">Dec 26 – Dec 27</span>
+        </div>
+        <div class="relative w-full h-56">
+          <canvas id="summaryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Data Backup & Reset Buttons -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="exportDataJSON()" class="flex items-center justify-center gap-2 bg-navy hover:bg-navy-dark text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm active:scale-[0.98] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export JSON
+        </button>
+        <button onclick="exportDataCSV()" class="flex items-center justify-center gap-2 bg-navy-light hover:bg-navy text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm active:scale-[0.98] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Export CSV
+        </button>
+      </div>
+      <button onclick="confirmResetDefaults()" class="w-full flex items-center justify-center gap-2 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold py-2.5 px-3 rounded-xl active:scale-[0.98] transition">
+        Reset All Data to Excel Defaults
+      </button>
+
+      <!-- Collapsible Publish to Play Store Info Card -->
+      <div class="bg-white rounded-2xl card-shadow border border-slate-200 overflow-hidden">
+        <button onclick="togglePlayStoreCard()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 20.5v-17c0-.83.67-1.5 1.5-1.5.31 0 .61.1.86.28l14.2 8.5c.7.42.93 1.33.51 2.03-.12.2-.29.37-.51.51l-14.2 8.5c-.7.42-1.61.19-2.03-.51-.18-.25-.28-.55-.28-.86z"/></svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-800">Publish to Google Play Store</div>
+              <div class="text-[10px] text-slate-500">Wrap this PWA as an Android APK / AAB</div>
+            </div>
+          </div>
+          <svg id="playStoreChevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="playStoreBody" class="hidden px-4 pb-4 pt-1 border-t border-slate-100 text-xs text-slate-600 space-y-2">
+          <p><strong>Option 1 — PWABuilder (Easiest):</strong></p>
+          <ol class="list-decimal list-inside space-y-1 text-[11px]">
+            <li>Host this single <code class="bg-slate-100 px-1 rounded">index.html</code> on Netlify, Vercel, or GitHub Pages (HTTPS).</li>
+            <li>Go to <strong>pwabuilder.com</strong>, paste your URL, and click <em>Package for Stores &gt; Android</em>.</li>
+            <li>Download the signed <code class="bg-slate-100 px-1 rounded">.aab</code> file and upload it to Google Play Console.</li>
+          </ol>
+          <p class="pt-1"><strong>Option 2 — Capacitor (Full Native):</strong></p>
+          <ol class="list-decimal list-inside space-y-1 text-[11px]">
+            <li>Run <code class="bg-slate-100 px-1 rounded">npm init @capacitor/app</code> and place this file inside <code class="bg-slate-100 px-1 rounded">www/index.html</code>.</li>
+            <li>Run <code class="bg-slate-100 px-1 rounded">npx cap add android &amp;&amp; npx cap open android</code> to build your APK/AAB in Android Studio.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY OT LOG ==================== -->
+    <section id="tab-daily" class="hidden space-y-3 fade-in">
+      <!-- Month Cycle Selector -->
+      <div class="bg-white rounded-2xl p-3 card-shadow border border-slate-100 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cut-Off Cycle (6th → 7th)</div>
+          <select id="dailyMonthSelect" onchange="renderDailyTab()" class="text-sm font-extrabold text-navy bg-transparent outline-none cursor-pointer">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] font-semibold text-slate-400">Basic / Cycle</div>
+          <div id="dailyBasicBadge" class="text-xs font-extrabold text-navy bg-navy-soft px-2.5 py-1 rounded-lg">$3,900.00</div>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex items-center gap-2 text-[10px] font-semibold px-1">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-200 border border-sky-300"></span> Saturday</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-orange-200 border border-orange-300"></span> Sunday / SG PH</span>
+        <span class="ml-auto text-slate-400">Auto-saves on edit</span>
+      </div>
+
+      <!-- Daily Cards Container -->
+      <div id="dailyListContainer" class="space-y-2.5 pb-28">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Sticky Cut-Off Summary Footer -->
+      <div class="fixed left-0 right-0 bottom-16 z-20 px-3 pointer-events-none">
+        <div class="max-w-lg mx-auto bg-navy text-white rounded-2xl px-3.5 py-2.5 shadow-xl border border-white/10 pointer-events-auto">
+          <div class="grid grid-cols-4 gap-1 text-center text-[10px] border-b border-white/15 pb-1.5 mb-1.5">
+            <div><span class="text-blue-200 block">1.5x Hrs</span><strong id="ft15" class="text-xs">0.0</strong></div>
+            <div><span class="text-blue-200 block">2.0x Hrs</span><strong id="ft20" class="text-xs">0.0</strong></div>
+            <div><span class="text-blue-200 block">Night</span><strong id="ftNight" class="text-xs">0</strong></div>
+            <div><span class="text-blue-200 block">Car/Moto</span><strong id="ftTrips" class="text-xs">0 / 0</strong></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] text-blue-200">
+              Allowances: <strong id="ftAllow" class="text-amber-300">$0.00</strong>
+            </div>
+            <div class="text-xs font-bold">
+              Gross: <span id="ftGross" class="text-sm font-extrabold text-emerald-300">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXPENSES & LOANS ==================== -->
+    <section id="tab-expenses" class="hidden space-y-3.5 fade-in">
+      <!-- Total Debt Summary Card -->
+      <div class="bg-gradient-to-br from-navy to-slate-800 text-white rounded-2xl p-4 card-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">2027 Monthly Commitment</p>
+            <h2 id="expTotalMonthlyRM" class="text-2xl font-extrabold">RM 10,400.00</h2>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-blue-200">Est. SGD / Mo</p>
+            <p id="expTotalMonthlySGD" class="text-sm font-bold text-amber-300">$3,151.52</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-2.5 text-[11px]">
+          <div>
+            <span class="text-blue-200 block text-[10px]">Start Balance</span>
+            <strong id="expStartTotal">704,000</strong>
+          </div>
+          <div>
+            <span class="text-blue-200 block text-[10px]">Paid in 2027</span>
+            <strong id="expPaidTotal" class="text-emerald-300">120,600</strong>
+          </div>
+          <div>
+            <span class="text-blue-200 block text-[10px]">End Dec 2027</span>
+            <strong id="expEndTotal" class="text-amber-300">583,400</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Loans &amp; Monthly Expenses</h3>
+        <button onclick="openAddLoanModal()" class="text-xs font-bold bg-navy text-white px-3 py-1.5 rounded-xl hover:bg-navy-dark active:scale-95 transition">
+          + Add Loan
+        </button>
+      </div>
+
+      <!-- Loan Cards Container -->
+      <div id="expensesListContainer" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GOLD LEASE ==================== -->
+    <section id="tab-gold" class="hidden space-y-3.5 fade-in">
+      <!-- Gold Summary Header Card -->
+      <div class="bg-gold-soft border border-gold-border rounded-2xl p-4 card-shadow">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-gold font-bold">6-Month Renewal Tracker</p>
+            <h2 class="text-base font-extrabold text-amber-950">Gold Lease Portfolio</h2>
+          </div>
+          <span class="text-[11px] font-bold bg-gold text-white px-2.5 py-1 rounded-full">
+            <span id="goldActiveCount">1</span> Active
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <div class="bg-white/80 rounded-xl p-2.5 border border-gold-border/60">
+            <div class="text-[10px] text-amber-800 font-medium">Total Weight</div>
+            <div id="goldTotalWeight" class="text-base font-extrabold text-amber-950">0.00 g</div>
+          </div>
+          <div class="bg-white/80 rounded-xl p-2.5 border border-gold-border/60">
+            <div class="text-[10px] text-amber-800 font-medium">Total Lease Amt</div>
+            <div id="goldTotalLease" class="text-base font-extrabold text-amber-950">RM 0.00</div>
+          </div>
+          <div class="bg-white/80 rounded-xl p-2.5 border border-gold-border/60">
+            <div class="text-[10px] text-amber-800 font-medium">6-Mo Renewal Fee</div>
+            <div id="goldTotalFee" class="text-base font-extrabold text-gold">RM 0.00</div>
+          </div>
+          <div class="bg-white/80 rounded-xl p-2.5 border border-gold-border/60">
+            <div class="text-[10px] text-amber-800 font-medium">Next Cycle Due</div>
+            <div id="goldNextDue" class="text-sm font-extrabold text-rose-700">01 Jul 2027</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900">Gold Lease Items</h3>
+        <button onclick="openGoldModal()" class="text-xs font-bold bg-gold hover:bg-amber-800 text-white px-3 py-1.5 rounded-xl active:scale-95 transition">
+          + Add Gold Item
+        </button>
+      </div>
+
+      <!-- Gold Items Container -->
+      <div id="goldListContainer" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] nav-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-4">
+      <button onclick="switchTab('summary')" data-tab="summary" class="nav-btn flex flex-col items-center justify-center py-2.5 text-navy font-bold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <span class="text-[10px]">Summary</span>
+      </button>
+      <button onclick="switchTab('daily')" data-tab="daily" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+        <span class="text-[10px]">Daily OT</span>
+      </button>
+      <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
+        <span class="text-[10px]">Expenses</span>
+      </button>
+      <button onclick="switchTab('gold')" data-tab="gold" class="nav-btn flex flex-col items-center justify-center py-2.5 text-slate-400 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.09 6.26L20.18 9.27l-5 3.63L16.82 19 12 15.27 7.18 19l1.64-6.1-5-3.63 6.09-.01L12 3z"/></svg>
+        <span class="text-[10px]">Gold Lease</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: MASTER SETTINGS ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-navy">Master Settings &amp; Rates</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">New Basic (Jan 2027+)</label>
+          <input id="setNewBasic" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-navy" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Prev Basic (Dec 2026)</label>
+          <input id="setOldBasic" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-navy" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Working Days Divisor</label>
+          <input id="setWorkDays" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Working Hours / Day</label>
+          <input id="setWorkHours" type="number" step="0.1" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Night Shift Allow ($)</label>
+          <input id="setNightAllow" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">SGD → MYR FX Rate</label>
+          <input id="setFxRate" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Car Allowance ($)</label>
+          <input id="setCarAllow" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Moto Allowance ($)</label>
+          <input id="setMotoAllow" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+      </div>
+      <div class="mt-5 flex gap-2.5">
+        <button onclick="closeSettingsModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
+        <button onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold shadow-md">Save &amp; Recalculate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD LOAN ==================== -->
+  <div id="loanModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-navy">Add Loan / Expense</h3>
+        <button onclick="closeLoanModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Loan / Expense Name</label>
+          <input id="newLoanName" type="text" placeholder="e.g. Education Loan" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Monthly Pay (RM)</label>
+            <input id="newLoanMonthly" type="number" step="0.01" placeholder="500" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Starting Balance (RM)</label>
+            <input id="newLoanBalance" type="number" step="0.01" placeholder="10000" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex gap-2.5">
+        <button onclick="closeLoanModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
+        <button onclick="saveNewLoan()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Add Loan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD/EDIT GOLD ITEM ==================== -->
+  <div id="goldModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="goldModalTitle" class="text-base font-extrabold text-amber-950">Add Gold Lease Item</h3>
+        <button onclick="closeGoldModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <input type="hidden" id="goldEditId" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Description</label>
+          <input id="gDesc" type="text" placeholder="e.g. 916 Gold Chain 20g" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Shop / Bank</label>
+            <input id="gShop" type="text" placeholder="e.g. Ar-Rahnu / Pajak" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Ticket / Receipt No.</label>
+            <input id="gTicket" type="text" placeholder="e.g. AR-2027-01" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Weight (g)</label>
+            <input id="gWeight" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Lease Amt</label>
+            <input id="gLease" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">6-Mo Fee</label>
+            <input id="gFee" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Last Renewed Date</label>
+            <input id="gDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Status</label>
+            <select id="gStatus" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold bg-white">
+              <option value="Renewed (All Set)">Renewed (All Set)</option>
+              <option value="Due Soon">Due Soon</option>
+              <option value="Pending Renewal">Pending Renewal</option>
+              <option value="Redeemed">Redeemed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex gap-2.5">
+        <button onclick="closeGoldModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
+        <button onclick="saveGoldItem()" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-xs font-bold shadow-md">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm / Message Toast Modal (No alert/confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl text-center">
+      <h4 id="confirmTitle" class="text-sm font-extrabold text-slate-900 mb-1">Confirm Action</h4>
+      <p id="confirmMsg" class="text-xs text-slate-600 mb-4"></p>
+      <div class="flex gap-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
+        <button id="confirmOkBtn" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sg_salary_debt_tracker_2027_v1';
+
+    // Singapore MOM Public Holidays (2026-12-25 through 2028-01-01)
+    const SG_PH = {
+      '2026-12-25': 'Christmas Day',
+      '2027-01-01': "New Year's Day",
+      '2027-02-06': 'Chinese New Year',
+      '2027-02-07': 'CNY Day 2',
+      '2027-02-08': 'CNY (In Lieu)',
+      '2027-03-10': 'Hari Raya Puasa',
+      '2027-03-26': 'Good Friday',
+      '2027-05-01': 'Labour Day',
+      '2027-05-17': 'Hari Raya Haji',
+      '2027-05-20': 'Vesak Day',
+      '2027-08-09': 'National Day',
+      '2027-10-28': 'Deepavali',
+      '2027-12-25': 'Christmas Day',
+      '2028-01-01': "New Year's Day 2028"
+    };
+
+    // 13 Months: Dec 2026 + Jan..Dec 2027
+    const MONTHS = [
+      { key: '2026-12', label: 'Dec 2026', start: '2026-12-06', end: '2027-01-07', is2026: true },
+      { key: '2027-01', label: 'Jan 2027', start: '2027-01-06', end: '2027-02-07', is2026: false },
+      { key: '2027-02', label: 'Feb 2027', start: '2027-02-06', end: '2027-03-07', is2026: false },
+      { key: '2027-03', label: 'Mar 2027', start: '2027-03-06', end: '2027-04-07', is2026: false },
+      { key: '2027-04', label: 'Apr 2027', start: '2027-04-06', end: '2027-05-07', is2026: false },
+      { key: '2027-05', label: 'May 2027', start: '2027-05-06', end: '2027-06-07', is2026: false },
+      { key: '2027-06', label: 'Jun 2027', start: '2027-06-06', end: '2027-07-07', is2026: false },
+      { key: '2027-07', label: 'Jul 2027', start: '2027-07-06', end: '2027-08-07', is2026: false },
+      { key: '2027-08', label: 'Aug 2027', start: '2027-08-06', end: '2027-09-07', is2026: false },
+      { key: '2027-09', label: 'Sep 2027', start: '2027-09-06', end: '2027-10-07', is2026: false },
+      { key: '2027-10', label: 'Oct 2027', start: '2027-10-06', end: '2027-11-07', is2026: false },
+      { key: '2027-11', label: 'Nov 2027', start: '2027-11-06', end: '2027-12-07', is2026: false },
+      { key: '2027-12', label: 'Dec 2027', start: '2027-12-06', end: '2028-01-07', is2026: false }
+    ];
+
+    function getDefaultState() {
+      return {
+        settings: {
+          newBasic: 4056.00,
+          oldBasic: 3900.00,
+          workDays: 21.67,
+          workHours: 8.5,
+          nightAllow: 25.00,
+          motoAllow: 16.50,
+          carAllow: 32.50,
+          fxRate: 3.30
+        },
+        dailyLogs: {
+          '2026-12-07': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 0, note: '' },
+          '2026-12-08': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-11': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 0, note: '' },
+          '2026-12-13': { shift: '', vehicle: 'None', ot15: 0, ot20: 8.5, note: 'Sunday Double OT' },
+          '2026-12-14': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 0, note: '' },
+          '2026-12-15': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 0, note: '' },
+          '2026-12-16': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-17': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-18': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-20': { shift: '', vehicle: 'None', ot15: 8.5, ot20: 0, note: 'Sunday (auto 2.0x)' },
+          '2026-12-21': { shift: 'Off', vehicle: 'None', ot15: 0, ot20: 0, note: '' },
+          '2026-12-22': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 0, note: '' },
+          '2026-12-23': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-24': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-25': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 8.5, note: 'Christmas Day PH' },
+          '2026-12-27': { shift: '', vehicle: 'None', ot15: 0, ot20: 8.5, note: 'Sunday Double OT' },
+          '2026-12-28': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-29': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-30': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2026-12-31': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 0, note: '' },
+          '2027-01-01': { shift: 'Night', vehicle: 'None', ot15: 0, ot20: 8.5, note: "New Year's Day PH" },
+          '2027-01-03': { shift: '', vehicle: 'None', ot15: 0, ot20: 8.5, note: 'Sunday Double OT' },
+          '2027-01-04': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2027-01-05': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' },
+          '2027-01-06': { shift: 'Night', vehicle: 'Car', ot15: 2.5, ot20: 0, note: '' }
+        },
+        expenses: [
+          { id: 'exp_1', name: 'Car Civic', monthly: 1100, balance: 9000 },
+          { id: 'exp_2', name: 'House Loan', monthly: 3000, balance: 510000 },
+          { id: 'exp_3', name: 'Bezza Car', monthly: 700, balance: 30000 },
+          { id: 'exp_4', name: 'Personal Loan AmBank', monthly: 3000, balance: 100000 },
+          { id: 'exp_5', name: 'Hong Leong Credit', monthly: 500, balance: 6000 },
+          { id: 'exp_6', name: 'Magen Vatti', monthly: 1100, balance: 14000 },
+          { id: 'exp_7', name: 'Anna Loan', monthly: 1000, balance: 35000 }
+        ],
+        goldLeases: [
+          {
+            id: 'gold_1',
+            desc: 'All Gold Leases (Renewed Jan 2027 — tap to edit)',
+            shop: '',
+            ticket: '',
+            weight: 0,
+            leaseAmt: 0,
+            renewalFee: 0,
+            lastRenewed: '2027-01-01',
+            status: 'Renewed (All Set)'
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let chartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById('saveIndicator');
+        badge.classList.remove('hidden');
+        clearTimeout(window._saveTimer);
+        window._saveTimer = setTimeout(() => badge.classList.add('hidden'), 1400);
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // Utility: Rounding matching Excel ROUND(val, 2)
+    function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+    function fmt(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function getRates(is2026) {
+      const s = state.settings;
+      const basic = is2026 ? Number(s.oldBasic) : Number(s.newBasic);
+      const hourly = round2(basic / Number(s.workDays) / Number(s.workHours));
+      const r15 = round2(hourly * 1.5);
+      const r20 = round2(hourly * 2);
+      return { basic, hourly, r15, r20 };
+    }
+
+    // Generate array of YYYY-MM-DD dates between start and end inclusive
+    function getDatesInRange(startStr, endStr) {
+      const list = [];
+      const cur = new Date(startStr + 'T00:00:00');
+      const end = new Date(endStr + 'T00:00:00');
+      while (cur <= end) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, '0');
+        const d = String(cur.getDate()).padStart(2, '0');
+        list.push(`${y}-${m}-${d}`);
+        cur.setDate(cur.getDate() + 1);
+      }
+      return list;
+    }
+
+    function calcDay(dateStr, monthObj) {
+      const rates = getRates(monthObj.is2026);
+      const s = state.settings;
+      const entry = state.dailyLogs[dateStr] || { shift: '', vehicle: 'None', ot15: 0, ot20: 0, note: '' };
+      const dObj = new Date(dateStr + 'T00:00:00');
+      const dow = dObj.getDay(); // 0=Sun, 6=Sat
+      const phName = SG_PH[dateStr] || '';
+      const isSunOrPH = (dow === 0) || !!phName;
+
+      const ot15 = Number(entry.ot15) || 0;
+      const ot20 = Number(entry.ot20) || 0;
+      const totalOT = ot15 + ot20;
+
+      // Auto-paid at 2.0x if Sunday or PH
+      const otPay = isSunOrPH
+        ? round2((ot15 + ot20) * rates.r20)
+        : round2((ot15 * rates.r15) + (ot20 * rates.r20));
+
+      const isNight = (entry.shift === 'Night' || entry.shift === 'Night (PH)');
+      const nightPay = isNight ? Number(s.nightAllow) : 0;
+
+      // Transport allowance triggers whenever 1.5x OT > 0 OR total OT > 8.5 hrs
+      const qualifiesTransport = (ot15 > 0 || totalOT > 8.5);
+      let transPay = 0;
+      if (qualifiesTransport) {
+        if (entry.vehicle === 'Car') transPay = Number(s.carAllow);
+        else if (entry.vehicle === 'Motorcycle') transPay = Number(s.motoAllow);
+      }
+
+      const dayTotal = round2(otPay + nightPay + transPay);
+      return { entry, dow, phName, isSunOrPH, ot15, ot20, totalOT, otPay, nightPay, transPay, dayTotal, isNight, qualifiesTransport };
+    }
+
+    function calcMonthTotals(monthObj) {
+      const rates = getRates(monthObj.is2026);
+      const dates = getDatesInRange(monthObj.start, monthObj.end);
+      let sum15 = 0, sum20 = 0, nightCnt = 0, carTrips = 0, motoTrips = 0, otPay = 0, nightPay = 0, transPay = 0;
+
+      dates.forEach(dt => {
+        const res = calcDay(dt, monthObj);
+        sum15 += res.ot15;
+        sum20 += res.ot20;
+        if (res.isNight) nightCnt++;
+        if (res.qualifiesTransport && res.entry.vehicle === 'Car') carTrips++;
+        if (res.qualifiesTransport && res.entry.vehicle === 'Motorcycle') motoTrips++;
+        otPay += res.otPay;
+        nightPay += res.nightPay;
+        transPay += res.transPay;
+      });
+
+      const allowances = round2(nightPay + transPay);
+      const gross = round2(rates.basic + otPay + allowances);
+      return { basic: rates.basic, sum15, sum20, nightCnt, carTrips, motoTrips, otPay: round2(otPay), nightPay: round2(nightPay), transPay: round2(transPay), allowances, gross };
+    }
+
+    // Calculate straight-line expenses for month index 0..11 (Jan..Dec 2027)
+    function calcMonthlyExpenseRM(monthIdx2027) {
+      if (monthIdx2027 < 0) return 0; // Dec 2026 excluded from 2027 schedule
+      let total = 0;
+      state.expenses.forEach(loan => {
+        const paidBefore = monthIdx2027 * Number(loan.monthly);
+        const remBefore = Math.max(0, Number(loan.balance) - paidBefore);
+        const pay = Math.min(Number(loan.monthly), remBefore);
+        total += pay;
+      });
+      return round2(total);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      ['summary', 'daily', 'expenses', 'gold'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabId);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-navy', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+      if (tabId === 'summary') renderSummary();
+      if (tabId === 'daily') renderDailyTab();
+      if (tabId === 'expenses') renderExpensesTab();
+      if (tabId === 'gold') renderGoldTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== TAB 1: SUMMARY ====================
+    function populateSelectors() {
+      const sSel = document.getElementById('summaryMonthSelect');
+      const dSel = document.getElementById('dailyMonthSelect');
+      const options = MONTHS.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+      sSel.innerHTML = options;
+      dSel.innerHTML = options;
+      sSel.value = '2026-12';
+      dSel.value = '2026-12';
+    }
+
+    function renderSummary() {
+      const s = state.settings;
+      const oldR = getRates(true);
+      const newR = getRates(false);
+
+      document.getElementById('sumRateOldBasic').textContent = '$' + fmt(oldR.basic);
+      document.getElementById('sumOldHr').textContent = '$' + fmt(oldR.hourly);
+      document.getElementById('sumOld15').textContent = '$' + fmt(oldR.r15);
+      document.getElementById('sumOld20').textContent = '$' + fmt(oldR.r20);
+
+      document.getElementById('sumRateNewBasic').textContent = '$' + fmt(newR.basic);
+      document.getElementById('sumNewHr').textContent = '$' + fmt(newR.hourly);
+      document.getElementById('sumNew15').textContent = '$' + fmt(newR.r15);
+      document.getElementById('sumNew20').textContent = '$' + fmt(newR.r20);
+
+      document.getElementById('sumNightRate').textContent = '$' + fmt(s.nightAllow);
+      document.getElementById('sumCarRate').textContent = '$' + fmt(s.carAllow);
+      document.getElementById('sumMotoRate').textContent = '$' + fmt(s.motoAllow);
+      document.getElementById('sumFxRate').textContent = Number(s.fxRate).toFixed(2);
+
+      // Selected month KPI
+      const selKey = document.getElementById('summaryMonthSelect').value;
+      const mIdx = MONTHS.findIndex(m => m.key === selKey);
+      const mObj = MONTHS[mIdx];
+      const mt = calcMonthTotals(mObj);
+      const expRM = mIdx === 0 ? 0 : calcMonthlyExpenseRM(mIdx - 1);
+      const expSGD = round2(expRM / Number(s.fxRate));
+      const netSGD = round2(mt.gross - expSGD);
+
+      document.getElementById('kpiGross').textContent = '$' + fmt(mt.gross);
+      document.getElementById('kpiOT').textContent = '$' + fmt(mt.otPay);
+      document.getElementById('kpiAllow').textContent = '$' + fmt(mt.allowances);
+      document.getElementById('kpiExpSGD').textContent = '$' + fmt(expSGD);
+      document.getElementById('kpiExpRM').textContent = `RM ${fmt(expRM)}`;
+      document.getElementById('kpiNet').textContent = (netSGD < 0 ? '-' : '') + '$' + fmt(Math.abs(netSGD));
+
+      const netCard = document.getElementById('kpiNetCard');
+      if (netSGD < 0) {
+        netCard.className = 'mt-2.5 rounded-xl p-3.5 bg-rose-50 border border-rose-200 flex items-center justify-between';
+        document.getElementById('kpiNet').className = 'text-xl font-extrabold text-rose-700';
+      } else {
+        netCard.className = 'mt-2.5 rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 flex items-center justify-between';
+        document.getElementById('kpiNet').className = 'text-xl font-extrabold text-emerald-700';
+      }
+
+      // Annual 2027 Totals & Chart Arrays
+      const labels = [];
+      const grossData = [];
+      const expData = [];
+      let annGross = 0, annExp = 0;
+
+      MONTHS.forEach((m, i) => {
+        const totals = calcMonthTotals(m);
+        const eRM = i === 0 ? 0 : calcMonthlyExpenseRM(i - 1);
+        const eSGD = round2(eRM / Number(s.fxRate));
+        labels.push(m.label.replace(' 20', "'"));
+        grossData.push(totals.gross);
+        expData.push(eSGD);
+        if (!m.is2026) {
+          annGross += totals.gross;
+          annExp += eSGD;
+        }
+      });
+
+      document.getElementById('annGross').textContent = '$' + Math.round(annGross).toLocaleString();
+      document.getElementById('annExp').textContent = '$' + Math.round(annExp).toLocaleString();
+      document.getElementById('annNet').textContent = '$' + Math.round(annGross - annExp).toLocaleString();
+
+      renderChart(labels, grossData, expData);
+    }
+
+    function renderChart(labels, grossData, expData) {
+      const ctx = document.getElementById('summaryChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Gross ($)', data: grossData, backgroundColor: '#1B365D', borderRadius: 4 },
+            { label: 'Expenses ($)', data: expData, backgroundColor: '#E11D48', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+            y: { beginAtZero: true, ticks: { font: { size: 9 }, callback: v => '$' + v } }
+          }
+        }
+      });
+    }
+
+    function togglePlayStoreCard() {
+      const body = document.getElementById('playStoreBody');
+      const chev = document.getElementById('playStoreChevron');
+      body.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    // ==================== TAB 2: DAILY OT LOG ====================
+    function renderDailyTab() {
+      const mKey = document.getElementById('dailyMonthSelect').value;
+      const mObj = MONTHS.find(m => m.key === mKey);
+      const rates = getRates(mObj.is2026);
+      document.getElementById('dailyBasicBadge').textContent = '$' + fmt(rates.basic);
+
+      const dates = getDatesInRange(mObj.start, mObj.end);
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const container = document.getElementById('dailyListContainer');
+
+      container.innerHTML = dates.map(dt => {
+        const res = calcDay(dt, mObj);
+        const dObj = new Date(dt + 'T00:00:00');
+        const dayStr = dayNames[res.dow];
+        const shortDate = `${String(dObj.getDate()).padStart(2, '0')} ${dObj.toLocaleString('en-US', { month: 'short' })}`;
+
+        let cardBg = 'bg-white border-slate-200';
+        let badge = '';
+        if (res.phName) {
+          cardBg = 'bg-orange-50/90 border-orange-200';
+          badge = `<span class="text-[10px] font-bold bg-orange-200 text-orange-900 px-1.5 py-0.5 rounded">${res.phName}</span>`;
+        } else if (res.dow === 0) {
+          cardBg = 'bg-orange-50/70 border-orange-200';
+          badge = `<span class="text-[10px] font-bold bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded">Sunday (2.0x)</span>`;
+        } else if (res.dow === 6) {
+          cardBg = 'bg-sky-50/80 border-sky-200';
+          badge = `<span class="text-[10px] font-bold bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded">Saturday</span>`;
+        }
+
+        const shiftOpts = ['', 'Night', 'Morning', 'Off', 'MC', 'AL', 'Public Holiday', 'Night (PH)']
+          .map(o => `<option value="${o}" ${res.entry.shift === o ? 'selected' : ''}>${o || '— Shift —'}</option>`).join('');
+        const vehOpts = ['None', 'Car', 'Motorcycle']
+          .map(o => `<option value="${o}" ${res.entry.vehicle === o ? 'selected' : ''}>${o}</option>`).join('');
+
+        return `
+          <div class="rounded-2xl border p-3 card-shadow ${cardBg}">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-navy">${shortDate}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${dayStr}</span>
+                ${badge}
+              </div>
+              <div class="text-xs font-extrabold ${res.dayTotal > 0 ? 'text-emerald-700' : 'text-slate-400'}">
+                +$${fmt(res.dayTotal)}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+              <select onchange="updateDay('${dt}','shift',this.value)" class="col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-semibold text-slate-800 outline-none">
+                ${shiftOpts}
+              </select>
+              <select onchange="updateDay('${dt}','vehicle',this.value)" class="col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-semibold text-slate-800 outline-none">
+                ${vehOpts}
+              </select>
+
+              <div class="col-span-1">
+                <label class="text-[9px] font-bold text-slate-500 block">1.5x Hrs</label>
+                <input type="number" step="0.5" min="0" value="${res.entry.ot15 || ''}" placeholder="0" onchange="updateDay('${dt}','ot15',this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold text-navy text-center" />
+              </div>
+              <div class="col-span-1">
+                <label class="text-[9px] font-bold text-slate-500 block">2.0x Hrs</label>
+                <input type="number" step="0.5" min="0" value="${res.entry.ot20 || ''}" placeholder="0" onchange="updateDay('${dt}','ot20',this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold text-navy text-center" />
+              </div>
+              <div class="col-span-2">
+                <label class="text-[9px] font-bold text-slate-500 block">Daily Task / Remarks</label>
+                <input type="text" value="${(res.entry.note || '').replace(/"/g, '&quot;')}" placeholder="Task note..." onchange="updateDay('${dt}','note',this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-700" />
+              </div>
+            </div>
+
+            ${res.dayTotal > 0 ? `
+              <div class="mt-2 pt-1.5 border-t border-slate-200/70 flex items-center justify-between text-[10px] text-slate-600 font-medium">
+                <span>OT: <strong>$${fmt(res.otPay)}</strong></span>
+                <span>Night: <strong>$${fmt(res.nightPay)}</strong></span>
+                <span>Trans: <strong class="${res.transPay > 0 ? 'text-navy' : ''}">$${fmt(res.transPay)}</strong></span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      updateDailyFooter(mObj);
+    }
+
+    function updateDay(dt, field, val) {
+      if (!state.dailyLogs[dt]) state.dailyLogs[dt] = { shift: '', vehicle: 'None', ot15: 0, ot20: 0, note: '' };
+      if (field === 'ot15' || field === 'ot20') {
+        state.dailyLogs[dt][field] = val === '' ? 0 : parseFloat(val);
+      } else {
+        state.dailyLogs[dt][field] = val;
+      }
+      saveState();
+      renderDailyTab();
+    }
+
+    function updateDailyFooter(mObj) {
+      const t = calcMonthTotals(mObj);
+      document.getElementById('ft15').textContent = t.sum15.toFixed(1);
+      document.getElementById('ft20').textContent = t.sum20.toFixed(1);
+      document.getElementById('ftNight').textContent = t.nightCnt;
+      document.getElementById('ftTrips').textContent = `${t.carTrips} / ${t.motoTrips}`;
+      document.getElementById('ftAllow').textContent = '$' + fmt(t.allowances);
+      document.getElementById('ftGross').textContent = '$' + fmt(t.gross);
+    }
+
+    // ==================== TAB 3: EXPENSES & LOANS ====================
+    function renderExpensesTab() {
+      const fx = Number(state.settings.fxRate);
+      let totalMonthly = 0, totalStart = 0, totalPaid2027 = 0, totalEnd = 0;
+
+      const html = state.expenses.map(loan => {
+        const monthly = Number(loan.monthly) || 0;
+        const startBal = Number(loan.balance) || 0;
+        const paid2027 = Math.min(startBal, monthly * 12);
+        const endBal = Math.max(0, startBal - paid2027);
+        const pct = startBal > 0 ? Math.min(100, Math.round((paid2027 / startBal) * 100)) : 100;
+        const monthsToClear = monthly > 0 ? Math.ceil(startBal / monthly) : 0;
+        const clearsThisYear = monthsToClear <= 12;
+
+        totalMonthly += monthly;
+        totalStart += startBal;
+        totalPaid2027 += paid2027;
+        totalEnd += endBal;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 card-shadow border border-slate-100">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-navy">${loan.name}</h4>
+                <div class="text-[11px] text-slate-500">Est. SGD: <strong class="text-slate-700">$${fmt(monthly / fx)}/mo</strong></div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${clearsThisYear ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                  ${monthsToClear > 0 ? monthsToClear + ' mo to clear' : 'Cleared'}
+                </span>
+                <button onclick="deleteLoan('${loan.id}')" class="text-slate-300 hover:text-rose-500 text-xs px-1" title="Delete">✕</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs mb-2.5">
+              <div>
+                <label class="text-[10px] font-semibold text-slate-400 block">Monthly Pay (RM)</label>
+                <input type="number" step="0.01" value="${monthly}" onchange="updateLoan('${loan.id}','monthly',this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-bold text-navy" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-400 block">Start Balance (RM)</label>
+                <input type="number" step="0.01" value="${startBal}" onchange="updateLoan('${loan.id}','balance',this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-bold text-slate-800" />
+              </div>
+            </div>
+
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-1.5">
+              <div class="h-full ${clearsThisYear ? 'bg-emerald-500' : 'bg-navy-light'} rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-500 font-medium">
+              <span>2027 Paid: <strong class="text-emerald-700">RM ${fmt(paid2027)}</strong> (${pct}%)</span>
+              <span>Dec 27 Bal: <strong class="text-slate-800">RM ${fmt(endBal)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('expensesListContainer').innerHTML = html;
+      document.getElementById('expTotalMonthlyRM').textContent = 'RM ' + fmt(totalMonthly);
+      document.getElementById('expTotalMonthlySGD').textContent = '$' + fmt(totalMonthly / fx);
+      document.getElementById('expStartTotal').textContent = Math.round(totalStart).toLocaleString();
+      document.getElementById('expPaidTotal').textContent = Math.round(totalPaid2027).toLocaleString();
+      document.getElementById('expEndTotal').textContent = Math.round(totalEnd).toLocaleString();
+    }
+
+    function updateLoan(id, field, val) {
+      const loan = state.expenses.find(e => e.id === id);
+      if (loan) {
+        loan[field] = parseFloat(val) || 0;
+        saveState();
+        renderExpensesTab();
+      }
+    }
+
+    function deleteLoan(id) {
+      openConfirm('Delete Loan', 'Remove this loan/expense item from your tracker?', () => {
+        state.expenses = state.expenses.filter(e => e.id !== id);
+        saveState();
+        renderExpensesTab();
+      });
+    }
+
+    function openAddLoanModal() {
+      document.getElementById('newLoanName').value = '';
+      document.getElementById('newLoanMonthly').value = '';
+      document.getElementById('newLoanBalance').value = '';
+      document.getElementById('loanModal').classList.remove('hidden');
+    }
+    function closeLoanModal() { document.getElementById('loanModal').classList.add('hidden'); }
+    function saveNewLoan() {
+      const name = document.getElementById('newLoanName').value.trim();
+      const monthly = parseFloat(document.getElementById('newLoanMonthly').value) || 0;
+      const balance = parseFloat(document.getElementById('newLoanBalance').value) || 0;
+      if (!name) return;
+      state.expenses.push({ id: 'exp_' + Date.now(), name, monthly, balance });
+      saveState();
+      closeLoanModal();
+      renderExpensesTab();
+    }
+
+    // ==================== TAB 4: GOLD LEASE ====================
+    function addMonths(dateStr, months) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setMonth(d.getMonth() + months);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function fmtDateDisplay(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderGoldTab() {
+      let activeCnt = 0, totalWt = 0, totalLease = 0, totalFee = 0;
+      let earliestNext = null;
+
+      const html = state.goldLeases.map(item => {
+        const isActive = item.status !== 'Redeemed';
+        if (isActive) {
+          activeCnt++;
+          totalWt += Number(item.weight) || 0;
+          totalLease += Number(item.leaseAmt) || 0;
+          totalFee += Number(item.renewalFee) || 0;
+        }
+        const nextDue = item.lastRenewed ? addMonths(item.lastRenewed, 6) : '';
+        const followDue = item.lastRenewed ? addMonths(item.lastRenewed, 12) : '';
+        if (isActive && nextDue && (!earliestNext || nextDue < earliestNext)) earliestNext = nextDue;
+
+        const statusStyle = {
+          'Renewed (All Set)': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          'Due Soon': 'bg-amber-100 text-amber-900 border-amber-300',
+          'Pending Renewal': 'bg-rose-100 text-rose-800 border-rose-200',
+          'Redeemed': 'bg-slate-100 text-slate-500 border-slate-200'
+        }[item.status] || 'bg-slate-100 text-slate-700';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 card-shadow border border-gold-border/80">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-amber-950 leading-snug">${item.desc}</h4>
+                <p class="text-[11px] text-slate-500">${item.shop || 'No shop set'} ${item.ticket ? '• #' + item.ticket : ''}</p>
+              </div>
+              <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusStyle}">${item.status}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-gold-soft/60 rounded-xl p-2 text-[11px] mb-2.5">
+              <div><span class="text-amber-800 block text-[9px]">Weight</span><strong>${Number(item.weight || 0).toFixed(2)} g</strong></div>
+              <div><span class="text-amber-800 block text-[9px]">Lease Amt</span><strong>RM ${fmt(item.leaseAmt)}</strong></div>
+              <div><span class="text-amber-800 block text-[9px]">6-Mo Fee</span><strong class="text-gold">RM ${fmt(item.renewalFee)}</strong></div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-600 mb-3 px-0.5">
+              <div>Last: <strong>${fmtDateDisplay(item.lastRenewed)}</strong></div>
+              <div>Next (+6m): <strong class="text-rose-700">${fmtDateDisplay(nextDue)}</strong></div>
+              <div>+12m: <strong>${fmtDateDisplay(followDue)}</strong></div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="markGoldRenewed('${item.id}')" class="flex-1 bg-gold hover:bg-amber-800 text-white text-[11px] font-bold py-2 rounded-xl active:scale-95 transition">
+                Mark Renewed (+6 Mo)
+              </button>
+              <button onclick="openGoldModal('${item.id}')" class="px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-2 rounded-xl">
+                Edit
+              </button>
+              <button onclick="deleteGoldItem('${item.id}')" class="px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold py-2 rounded-xl">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('goldListContainer').innerHTML = html || `<div class="text-center text-xs text-slate-400 py-8">No gold lease items yet. Tap "+ Add Gold Item".</div>`;
+      document.getElementById('goldActiveCount').textContent = activeCnt;
+      document.getElementById('goldTotalWeight').textContent = totalWt.toFixed(2) + ' g';
+      document.getElementById('goldTotalLease').textContent = 'RM ' + fmt(totalLease);
+      document.getElementById('goldTotalFee').textContent = 'RM ' + fmt(totalFee);
+      document.getElementById('goldNextDue').textContent = earliestNext ? fmtDateDisplay(earliestNext) : '—';
+    }
+
+    function openGoldModal(id = null) {
+      document.getElementById('goldEditId').value = id || '';
+      if (id) {
+        const item = state.goldLeases.find(g => g.id === id);
+        document.getElementById('goldModalTitle').textContent = 'Edit Gold Lease Item';
+        document.getElementById('gDesc').value = item.desc;
+        document.getElementById('gShop').value = item.shop || '';
+        document.getElementById('gTicket').value = item.ticket || '';
+        document.getElementById('gWeight').value = item.weight || '';
+        document.getElementById('gLease').value = item.leaseAmt || '';
+        document.getElementById('gFee').value = item.renewalFee || '';
+        document.getElementById('gDate').value = item.lastRenewed || '2027-01-01';
+        document.getElementById('gStatus').value = item.status || 'Renewed (All Set)';
+      } else {
+        document.getElementById('goldModalTitle').textContent = 'Add Gold Lease Item';
+        document.getElementById('gDesc').value = '';
+        document.getElementById('gShop').value = '';
+        document.getElementById('gTicket').value = '';
+        document.getElementById('gWeight').value = '';
+        document.getElementById('gLease').value = '';
+        document.getElementById('gFee').value = '';
+        document.getElementById('gDate').value = '2027-01-01';
+        document.getElementById('gStatus').value = 'Renewed (All Set)';
+      }
+      document.getElementById('goldModal').classList.remove('hidden');
+    }
+
+    function closeGoldModal() { document.getElementById('goldModal').classList.add('hidden'); }
+
+    function saveGoldItem() {
+      const id = document.getElementById('goldEditId').value;
+      const obj = {
+        id: id || 'gold_' + Date.now(),
+        desc: document.getElementById('gDesc').value.trim() || 'Gold Item',
+        shop: document.getElementById('gShop').value.trim(),
+        ticket: document.getElementById('gTicket').value.trim(),
+        weight: parseFloat(document.getElementById('gWeight').value) || 0,
+        leaseAmt: parseFloat(document.getElementById('gLease').value) || 0,
+        renewalFee: parseFloat(document.getElementById('gFee').value) || 0,
+        lastRenewed: document.getElementById('gDate').value || '2027-01-01',
+        status: document.getElementById('gStatus').value
+      };
+      if (id) {
+        const idx = state.goldLeases.findIndex(g => g.id === id);
+        if (idx >= 0) state.goldLeases[idx] = obj;
+      } else {
+        state.goldLeases.push(obj);
+      }
+      saveState();
+      closeGoldModal();
+      renderGoldTab();
+    }
+
+    function markGoldRenewed(id) {
+      const item = state.goldLeases.find(g => g.id === id);
+      if (!item) return;
+      item.lastRenewed = addMonths(item.lastRenewed || '2027-01-01', 6);
+      item.status = 'Renewed (All Set)';
+      saveState();
+      renderGoldTab();
+    }
+
+    function deleteGoldItem(id) {
+      openConfirm('Delete Gold Item', 'Are you sure you want to remove this gold lease item?', () => {
+        state.goldLeases = state.goldLeases.filter(g => g.id !== id);
+        saveState();
+        renderGoldTab();
+      });
+    }
+
+    // ==================== SETTINGS MODAL ====================
+    function openSettingsModal() {
+      const s = state.settings;
+      document.getElementById('setNewBasic').value = s.newBasic;
+      document.getElementById('setOldBasic').value = s.oldBasic;
+      document.getElementById('setWorkDays').value = s.workDays;
+      document.getElementById('setWorkHours').value = s.workHours;
+      document.getElementById('setNightAllow').value = s.nightAllow;
+      document.getElementById('setFxRate').value = s.fxRate;
+      document.getElementById('setCarAllow').value = s.carAllow;
+      document.getElementById('setMotoAllow').value = s.motoAllow;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+    function saveSettings() {
+      state.settings = {
+        newBasic: parseFloat(document.getElementById('setNewBasic').value) || 4056,
+        oldBasic: parseFloat(document.getElementById('setOldBasic').value) || 3900,
+        workDays: parseFloat(document.getElementById('setWorkDays').value) || 21.67,
+        workHours: parseFloat(document.getElementById('setWorkHours').value) || 8.5,
+        nightAllow: parseFloat(document.getElementById('setNightAllow').value) || 25,
+        fxRate: parseFloat(document.getElementById('setFxRate').value) || 3.30,
+        carAllow: parseFloat(document.getElementById('setCarAllow').value) || 32.5,
+        motoAllow: parseFloat(document.getElementById('setMotoAllow').value) || 16.5
+      };
+      saveState();
+      closeSettingsModal();
+      renderSummary();
+      renderDailyTab();
+      renderExpensesTab();
+    }
+
+    // ==================== EXPORT & RESET ====================
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportDataJSON() {
+      downloadFile('SG_Salary_Debt_Tracker_2027_Backup.json', JSON.stringify(state, null, 2), 'application/json');
+    }
+
+    function exportDataCSV() {
+      let csv = 'Date,Shift,Vehicle,1.5x OT Hrs,2.0x OT Hrs,Remarks\n';
+      Object.keys(state.dailyLogs).sort().forEach(dt => {
+        const e = state.dailyLogs[dt];
+        csv += `${dt},"${e.shift}","${e.vehicle}",${e.ot15 || 0},${e.ot20 || 0},"${(e.note || '').replace(/"/g, '""')}"\n`;
+      });
+      downloadFile('SG_Salary_Daily_OT_2027.csv', csv, 'text/csv');
+    }
+
+    let _confirmCb = null;
+    function openConfirm(title, msg, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      _confirmCb = cb;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); _confirmCb = null; }
+    document.getElementById('confirmOkBtn').onclick = () => {
+      if (_confirmCb) _confirmCb();
+      closeConfirmModal();
+    };
+
+    function confirmResetDefaults() {
+      openConfirm('Reset All Data', 'Restore all settings, Dec 2026 records, 7 loans, and Gold Lease back to Excel defaults?', () => {
+        state = getDefaultState();
+        saveState();
+        renderSummary();
+        renderDailyTab();
+        renderExpensesTab();
+        renderGoldTab();
+      });
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      populateSelectors();
+      renderSummary();
+      renderDailyTab();
+      renderExpensesTab();
+      renderGoldTab();
+    });
+  </script>
+</body>
+</html>
